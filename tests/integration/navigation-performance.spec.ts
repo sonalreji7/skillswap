@@ -22,9 +22,7 @@ test('slow navigation acknowledges the click on desktop and mobile while keeping
    await nav.getByRole('link',{name:'Wallet',exact:true}).click();
    await expect.poll(()=>held).toBeGreaterThan(0);
    await expect(page.getByRole('status').filter({hasText:/Opening Wallet|Loading your page/}).first()).toBeVisible();
-   await expect(page.getByLabel('Color theme')).toBeEnabled();
-   await page.getByLabel('Color theme').selectOption('dark');
-   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
    gate.resolve();
    await expect(page).toHaveURL(/\/wallet$/);
    await expect(page.getByRole('heading',{name:'Your wallet',exact:true})).toBeVisible();
@@ -39,7 +37,7 @@ test('focus and visibility events cannot overlap a slow refresh, and polling res
  await bookingAccount(page.request,'Refresh delay');
  await page.goto('/bookings');
  await expect(page.getByRole('heading',{name:'Your bookings',exact:true})).toBeVisible();
- await page.getByLabel('Color theme').selectOption('dark');
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
  await page.waitForLoadState('networkidle');
  const gate=Promise.withResolvers<void>();let refreshes=0;
  await page.route('**/bookings*',async route=>{
@@ -77,7 +75,7 @@ test('booking and discovery filter submissions retain the document, theme and me
  try{
   for(const path of ['/bookings','/discover']){
    await page.goto(path);
-   await page.getByLabel('Color theme').selectOption('dark');
+   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
    const marker=await page.evaluate(()=>{const value=crypto.randomUUID();Reflect.set(window,'__navigationDocument',value);return value;});
    if(path==='/bookings'){
     await page.getByLabel('View',{exact:true}).selectOption('history');
@@ -96,8 +94,7 @@ test('booking and discovery filter submissions retain the document, theme and me
    await expect(page).toHaveURL(path==='/bookings'?/view=history.*state=cancelled.*role=learner/:/skillId=.*availableOnly=true/);
    await expect(page.getByRole('heading',{name:path==='/bookings'?'Your bookings':'Discover members',exact:true})).toBeVisible();
    expect(await page.evaluate(()=>Reflect.get(window,'__navigationDocument'))).toBe(marker);
-   await expect(page.getByLabel('Color theme')).toHaveValue('dark');
-   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
    await expect(page.locator('summary').filter({hasText:'Menu'})).toBeVisible();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }

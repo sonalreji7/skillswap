@@ -33,6 +33,11 @@ export function emailDeliveryEnabled(){
  if(process.env.EMAIL_DELIVERY_ENABLED!==undefined)return process.env.EMAIL_DELIVERY_ENABLED==='true';
  const origin=getSiteOrigin();return Boolean(origin&&['localhost','127.0.0.1'].includes(new URL(origin).hostname));
 }
+/** Password auth endpoints stay disabled (Google-only) except when explicitly opted in on loopback for automated tests. */
+export function passwordAuthEnabled(){
+ if(process.env.PASSWORD_AUTH_ENABLED!=='true')return false;
+ const origin=getSiteOrigin();return Boolean(origin&&['localhost','127.0.0.1'].includes(new URL(origin).hostname));
+}
 export async function googleAuthEnabled() {
   const config=getSupabaseConfig();if(!config)return false;
   try {

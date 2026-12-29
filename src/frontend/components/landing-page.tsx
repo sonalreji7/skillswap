@@ -112,12 +112,12 @@ export function LandingPage() {
           >
             <Link
               href="/login"
-              className="pill-outline min-h-10 px-4 text-xs sm:text-sm"
+              className="pill-outline min-h-11 px-4 text-xs sm:text-sm"
               style={{ color: "var(--band-green-ink)" }}
             >
               Sign in
             </Link>
-            <Link href="/signup" className="pill-button min-h-10 px-4 text-xs sm:text-sm">
+            <Link href="/signup" className="pill-button min-h-11 px-4 text-xs sm:text-sm">
               Join now
             </Link>
           </nav>

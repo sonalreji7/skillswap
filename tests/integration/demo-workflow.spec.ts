@@ -7,12 +7,8 @@ import {endedFixture} from '../helpers/local-credits';
 
 async function onboard(page: Page, name: string, timezone: string, teach: boolean) {
   const account = credentials('phase9');
-  await page.goto('/signup');
-  await page.getByLabel('Email', {exact: true}).fill(account.email);
-  await page.getByLabel('Password', {exact: true}).fill(account.password);
-  await page.getByLabel('Confirm password', {exact: true}).fill(account.password);
-  await page.getByRole('button', {name: 'Create account', exact: true}).click();
-  await expect(page.getByRole('status')).toContainText('Check your email');
+  const signup = await page.request.post('/api/auth/signup', {data: account, headers: {origin}});
+  expect(signup.status()).toBe(201);
   await page.goto(await confirmationLink(account.email));
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByLabel('Display name').fill(name);

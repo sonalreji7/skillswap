@@ -1,6 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { getSiteOrigin, getSupabaseConfig,emailDeliveryEnabled } from "@/backend/config";
+import { getSiteOrigin, getSupabaseConfig, emailDeliveryEnabled, passwordAuthEnabled } from "@/backend/config";
 afterEach(() => vi.unstubAllEnvs());
+it("enables password auth only when explicitly opted in on loopback", () => {
+  vi.stubEnv("PASSWORD_AUTH_ENABLED", undefined); vi.stubEnv("SITE_URL", "http://127.0.0.1:3000"); expect(passwordAuthEnabled()).toBe(false);
+  vi.stubEnv("PASSWORD_AUTH_ENABLED", "true"); vi.stubEnv("SITE_URL", "http://127.0.0.1:3000"); expect(passwordAuthEnabled()).toBe(true);
+  vi.stubEnv("PASSWORD_AUTH_ENABLED", "true"); vi.stubEnv("SITE_URL", "https://skillswap.example"); expect(passwordAuthEnabled()).toBe(false);
+  vi.stubEnv("PASSWORD_AUTH_ENABLED", "false"); vi.stubEnv("SITE_URL", "http://127.0.0.1:3000"); expect(passwordAuthEnabled()).toBe(false);
+});
 it('requires an explicit email sender opt-in on hosted sites',()=>{
  vi.stubEnv('EMAIL_DELIVERY_ENABLED',undefined);vi.stubEnv('SITE_URL','https://skillswap.example');expect(emailDeliveryEnabled()).toBe(false);
  vi.stubEnv('EMAIL_DELIVERY_ENABLED','true');expect(emailDeliveryEnabled()).toBe(true);

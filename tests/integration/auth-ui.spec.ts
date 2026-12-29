@@ -1,14 +1,27 @@
 import { test, expect } from "@playwright/test";
-import { credentials, confirmationLink } from "../helpers/local-auth";
-test("mobile signup, confirmation, onboarding, profile edit, and logout", async ({ page }) => {
+import { credentials, confirmationLink, origin } from "../helpers/local-auth";
+
+test("Google-only auth UI, confirmation, mobile onboarding, profile edit, and logout", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const fields = credentials("mobile");
+
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Continue with Google", exact: true })).toBeVisible();
+  await expect(page.locator("input")).toHaveCount(0);
+
   await page.goto("/signup");
-  await page.getByLabel("Email", { exact: true }).fill(fields.email);
-  await page.getByLabel("Password", { exact: true }).fill(fields.password);
-  await page.getByLabel("Confirm password", { exact: true }).fill(fields.password);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("status")).toContainText("Check your email");
+  await expect(page.getByRole("button", { name: "Continue with Google", exact: true })).toBeVisible();
+  await expect(page.locator("input")).toHaveCount(0);
+
+  for (const route of ["/forgot-password", "/reset-password"]) {
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/login$/);
+  }
+
+  // Test-only loopback signup API sets up a verified account for the mobile onboarding flow.
+  const signup = await page.request.post("/api/auth/signup", { data: fields, headers: { origin } });
+  expect(signup.status()).toBe(201);
+  expect((await signup.json()).data.verificationRequired).toBe(true);
   await page.goto(await confirmationLink(fields.email));
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByLabel("Display name").fill("Mobile Student");
@@ -29,9 +42,9 @@ test("mobile signup, confirmation, onboarding, profile edit, and logout", async 
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/profile");
   await expect(page).toHaveURL(/\/login$/);
-  await page.getByLabel("Email", { exact: true }).fill(fields.email);
-  await page.getByLabel("Password", { exact: true }).fill(fields.password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  // Confirm session works after signing back in via test-only loopback API.
+  expect((await page.request.post("/api/auth/login", { data: fields, headers: { origin } })).status()).toBe(200);
+  await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Welcome, Mobile Student" })).toBeVisible();
   await expect(page.getByText("An updated introduction.", { exact: true })).toBeVisible();
 });

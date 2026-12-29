@@ -84,11 +84,11 @@ export function AuthForm({
         </p>
       )}
 
-      <p className="mt-6 text-sm font-semibold text-muted">
-        {mode === "signup" ? "Already have an account? " : "New to SkillSwap? "}
+      <p className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-muted">
+        <span>{mode === "signup" ? "Already have an account?" : "New to SkillSwap?"}</span>
         <Link
           href={mode === "signup" ? "/login" : "/signup"}
-          className="font-extrabold text-accent-strong underline decoration-2 underline-offset-4 hover:text-accent"
+          className="secondary-button min-h-11"
         >
           {mode === "signup" ? "Sign in" : "Create an account"}
         </Link>
