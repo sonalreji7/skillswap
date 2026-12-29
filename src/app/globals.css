@@ -1,51 +1,117 @@
 @import "tailwindcss";
+
 :root {
   color-scheme: light;
+  /* Preserved base page tokens for theme verification */
   --page: #f8faf7;
-  --ink: #172c25;
+  --ink: #14221d;
   --surface: #ffffff;
-  --soft: #f1f5f9;
-  --tint: #ecfdf5;
-  --selected: #d1fae5;
-  --muted: #475569;
-  --subtle: #64748b;
-  --accent: #047857;
-  --accent-strong: #065f46;
-  --accent-deep: #064e3b;
-  --line: #064e3b26;
-  --control: #064e3b40;
-  --input: #cbd5e1;
-  --warning: #fffbeb;
-  --warning-ink: #78350f;
-  --warning-line: #fcd34d;
-  --warning-strong: #d97706;
-  --danger: #991b1b;
-  --focus: #047857;
+  --soft: #f0f4f1;
+  --tint: #e8f8ed;
+  --selected: #c8f2d4;
+  --muted: #455650;
+  --subtle: #5f7069;
+  --accent: #16793b;
+  --accent-strong: #0e5a2b;
+  --accent-deep: #093e1d;
+  --accent-lip: #0c4d24;
+  --accent-bright: #58cc02;
+  --line: #14221d24;
+  --control: #14221d38;
+  --input: #d2dad5;
+  --card-border: #14221d;
+  --card-shadow: #14221d1a;
+  --warning: #fff6d6;
+  --warning-ink: #664200;
+  --warning-line: #e5b93c;
+  --warning-strong: #c98600;
+  --danger: #b42318;
+  --danger-bg: #fee4e2;
+  --focus: #16793b;
+  --sky: #1899d6;
+  --sky-bg: #dff4ff;
+
+  /* Touchy-inspired editorial color bands */
+  --band-green: #69a13c;
+  --band-green-ink: #101f0b;
+  --band-pink: #f4c0d6;
+  --band-pink-ink: #1d1016;
+  --band-blue: #d0eaf4;
+  --band-blue-ink: #10252f;
+  --band-blue-accent: #2c6419;
+  --band-yellow: #f9f18f;
+  --band-yellow-ink: #1d1b08;
+  --band-orange: #f28a49;
+  --band-orange-ink: #1c1008;
+  --band-lavender: #cdc2e6;
+  --band-lavender-ink: #1c162b;
+  --sticker-red: #e23f3d;
+  --pill-bg: #121212;
+  --pill-ink: #ffffff;
+  --ticker-bg: #ffffff;
+  --ticker-ink: #121212;
+  --auth-lip: #d0d7d3;
 }
+
 [data-theme="dark"] {
   color-scheme: dark;
+  /* Preserved dark page token for theme verification */
   --page: #0f1b17;
-  --ink: #e6f3ed;
-  --surface: #172923;
-  --soft: #21362e;
-  --tint: #17382b;
-  --selected: #1c4836;
-  --muted: #b5c7be;
-  --subtle: #9aafa5;
-  --accent: #6ee7b7;
-  --accent-strong: #a7f3d0;
-  --accent-deep: #d1fae5;
-  --line: #34564a;
-  --control: #547569;
-  --input: #547569;
-  --warning: #332716;
-  --warning-ink: #fcd34d;
-  --warning-line: #8f6c22;
-  --warning-strong: #fbbf24;
-  --danger: #fca5a5;
-  --focus: #6ee7b7;
+  --ink: #e8f3ee;
+  --surface: #172721;
+  --soft: #1f332c;
+  --tint: #173628;
+  --selected: #1d4a35;
+  --muted: #b6c8c0;
+  --subtle: #97aca3;
+  --accent: #6ee7a0;
+  --accent-strong: #a7f3c8;
+  --accent-deep: #d7fbe5;
+  --accent-lip: #0d4522;
+  --accent-bright: #58cc02;
+  --line: #315246;
+  --control: #4a6f61;
+  --input: #4a6f61;
+  --card-border: #3d6355;
+  --card-shadow: #050c0999;
+  --warning: #362912;
+  --warning-ink: #fcd97a;
+  --warning-line: #946d1b;
+  --warning-strong: #f5b93a;
+  --danger: #fda29b;
+  --danger-bg: #3b1c1a;
+  --focus: #6ee7a0;
+  --sky: #5cc8f7;
+  --sky-bg: #163240;
+
+  /* Rich dark-mode counterparts for color-blocked editorial bands */
+  --band-green: #244020;
+  --band-green-ink: #eef8e8;
+  --band-pink: #3e2230;
+  --band-pink-ink: #fcebf2;
+  --band-blue: #183240;
+  --band-blue-ink: #e4f4fc;
+  --band-blue-accent: #9ae38f;
+  --band-yellow: #3a3514;
+  --band-yellow-ink: #fcf7c4;
+  --band-orange: #472816;
+  --band-orange-ink: #fdecd9;
+  --band-lavender: #2c2440;
+  --band-lavender-ink: #ece6fa;
+  --sticker-red: #cf3634;
+  --pill-bg: #f4f7f5;
+  --pill-ink: #0f1b17;
+  --ticker-bg: #172721;
+  --ticker-ink: #e8f3ee;
+  --auth-lip: #0b1410;
 }
+
 @theme inline {
+  --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-ink: var(--ink);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
   --color-tint: var(--tint);
@@ -63,35 +129,183 @@
   --color-warning-line: var(--warning-line);
   --color-warning-strong: var(--warning-strong);
   --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-sky: var(--sky);
+  --color-sky-bg: var(--sky-bg);
 }
+
 @layer base {
   *, *::before, *::after { border-color: var(--line); }
 }
-body { margin: 0; background: var(--page); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
-html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; overflow-x: clip; }
 *, *::before, *::after { box-sizing: border-box; }
 h1, h2, h3, p, dd, label, summary, a { overflow-wrap: anywhere; }
 input, select, textarea { min-width: 0; max-width: 100%; }
 textarea { resize: vertical; }
-summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+h1, h2, h3 { font-family: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.02em; }
+summary:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 summary::-webkit-details-marker { display: none; }
-a:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
-input[type="checkbox"], input[type="radio"] { accent-color: #047857; }
+input[type="checkbox"], input[type="radio"] { accent-color: #16793b; }
 button, a, select, input, textarea, summary { -webkit-tap-highlight-color: transparent; }
-button, a, select, input, textarea { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+button, a, select, input, textarea {
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
 video, iframe { max-width: 100%; }
-.call-frame { height: clamp(20rem, 65dvh, 48rem); overflow: hidden; border-radius: 1rem; background: #0f172a; }
+.call-frame { height: clamp(20rem, 65dvh, 48rem); overflow: hidden; border-radius: 1.25rem; background: #0f172a; }
 .call-frame iframe { display: block; border: 0; width: 100%; height: 100%; }
+
+/* Touchy-inspired marquee ticker */
+@keyframes skillswap-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: skillswap-marquee 42s linear infinite;
+}
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Hand-drawn skewed underline for manifesto highlights */
+.marker-underline {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+.marker-underline::after {
+  content: "";
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  bottom: 0.04em;
+  height: 0.14em;
+  border-radius: 999px;
+  background: currentColor;
+  transform: rotate(-1.2deg) skewX(-12deg);
+  opacity: 0.85;
+  z-index: -1;
+}
+.marker-underline-alt::after {
+  transform: rotate(1deg) skewX(10deg);
+}
+
+/* Vertical sticky index labels on wide screens (Touchy Coffee motif) */
+@media (min-width: 1024px) {
+  .vertical-index {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.18em;
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  .marquee-track { animation: none; }
 }
 
 @layer components {
-  .field { @apply mt-2 min-h-12 min-w-0 w-full rounded-xl border border-input bg-surface px-3 py-3 text-base sm:px-4; color: var(--ink); }
-  .field:focus-visible { border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: 2px; }
-  .field-error { @apply mt-2 text-sm text-danger; }
-  .primary-button { @apply inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-800 px-5 py-3 text-center font-semibold text-white hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto; }
-  .secondary-button { @apply inline-flex min-h-11 max-w-full items-center justify-center rounded-xl border border-control bg-surface px-4 py-2 text-center align-middle font-semibold hover:bg-tint disabled:cursor-not-allowed disabled:opacity-60; color: var(--accent-strong); }
+  /* Duolingo-inspired thick-bordered inputs */
+  .field {
+    @apply mt-2 min-h-12 min-w-0 w-full rounded-2xl border-2 border-input bg-surface px-4 py-3 text-base font-semibold;
+    color: var(--ink);
+  }
+  .field:focus-visible {
+    border-color: var(--focus);
+    outline: 3px solid color-mix(in srgb, var(--focus) 25%, transparent);
+    outline-offset: 0;
+  }
+  .field-error { @apply mt-2 text-sm font-bold text-danger; }
+
+  /* Tactile 3D primary button (Duolingo press mechanics + WCAG AA+ contrast) */
+  .primary-button {
+    @apply inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border-2 border-transparent px-5 py-3 text-center text-base font-extrabold tracking-wide text-white disabled:cursor-not-allowed disabled:opacity-55 sm:w-auto;
+    background: #16793b;
+    box-shadow: 0 4px 0 #0c4d24;
+  }
+  .primary-button:hover:not(:disabled) { background: #1a8b44; }
+  .primary-button:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0c4d24;
+  }
+
+  /* Tactile 3D secondary button */
+  .secondary-button {
+    @apply inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center rounded-2xl border-2 border-control bg-surface px-4 py-2 text-center align-middle text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-55;
+    color: var(--accent-strong);
+    box-shadow: 0 3px 0 var(--control);
+  }
+  .secondary-button:hover:not(:disabled) { background: var(--tint); }
+  .secondary-button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--control);
+  }
+
+  /* Touchy-inspired solid high-contrast pill button */
+  .pill-button {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-5 py-2 font-mono text-sm font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-55;
+    background: var(--pill-bg);
+    color: var(--pill-ink);
+    border-color: var(--pill-bg);
+  }
+  .pill-button:hover:not(:disabled) { transform: translateY(-2px); }
+  .pill-button:active:not(:disabled) { transform: translateY(1px); }
+
+  .pill-outline {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-5 py-2 font-mono text-sm font-bold uppercase tracking-wider;
+    background: transparent;
+    border-color: currentColor;
+  }
+  .pill-outline:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+  /* Reusable flat/tactile card surface */
+  .ui-card {
+    @apply rounded-3xl border-2 border-line bg-surface p-5 sm:p-6;
+    box-shadow: 0 4px 0 var(--line);
+  }
+
+  /* Skill search & picker card */
+  .skill-card {
+    @apply flex min-h-16 min-w-0 cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-surface px-3.5 py-3;
+    box-shadow: 0 3px 0 var(--line);
+  }
+  .skill-card:hover {
+    transform: translateY(-1px);
+    border-color: var(--control);
+  }
+  .skill-card-selected {
+    border-color: var(--accent);
+    background: var(--tint);
+    box-shadow: 0 3px 0 var(--accent);
+  }
+  .skill-card:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  /* Playful editorial sticker */
+  .sticker-badge {
+    @apply inline-flex items-center justify-center rounded-full border-2 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider;
+    transform: rotate(-6deg);
+  }
+
+  /* Auth card container (Duolingo centered card rhythm) */
+  .auth-card {
+    @apply rounded-3xl border-2 border-line bg-surface p-5 sm:p-8;
+    box-shadow: 0 6px 0 var(--auth-lip);
+  }
 }
-button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
