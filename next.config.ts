@@ -30,6 +30,9 @@ const securityHeaders = [
 const config: NextConfig = {
   // Keep project conventions stable; onboarding must not rewrite tracked instructions.
   agentRules: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   logging: { incomingRequests: false },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
