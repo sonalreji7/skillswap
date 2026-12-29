@@ -4,7 +4,7 @@ import { requirePageSession } from "@/backend/auth/session";
 import { getCurrentUser } from "@/backend/profiles/service";
 import { readAvailability } from "@/backend/availability/service";
 import { AvailabilityControl } from "@/frontend/components/availability-control";
-import { SkillSwapMascot } from "@/frontend/components/brand-mark";
+import { SkillSwapLogo } from "@/frontend/components/brand-mark";
 
 export default async function Dashboard() {
   const { client, user } = await requirePageSession();
@@ -21,7 +21,7 @@ export default async function Dashboard() {
         style={{ background: "var(--band-green)", color: "var(--band-green-ink)" }}
       >
         <div className="flex flex-wrap items-center gap-3">
-          <SkillSwapMascot size={46} className="shrink-0" />
+          <SkillSwapLogo size={46} className="shrink-0" />
           <p className="rounded-full border-2 border-[#14221d] bg-white px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-[#14221d]">
             Your community hub
           </p>

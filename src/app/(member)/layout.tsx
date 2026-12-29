@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePageSession } from "@/backend/auth/session";
 import { MemberNavigation } from "@/frontend/components/member-navigation";
-import { SkillSwapMascot } from "@/frontend/components/brand-mark";
+import { SkillSwapLogo } from "@/frontend/components/brand-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function MemberLayout({ children }: { children: React.React
           href="/dashboard"
           className="inline-flex min-h-11 mr-auto shrink-0 items-center gap-2 rounded-2xl px-2 font-display text-xl font-bold tracking-tight text-accent-strong hover:bg-tint sm:text-2xl"
         >
-          <SkillSwapMascot size={30} className="shrink-0" />
+          <SkillSwapLogo size={32} className="shrink-0" />
           <span>SkillSwap</span>
         </Link>
         <div className="lg:order-3 lg:w-full">

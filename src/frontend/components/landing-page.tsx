@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SkillSwapMascot } from "@/frontend/components/brand-mark";
+import { SkillSwapLogo } from "@/frontend/components/brand-mark";
 
 const featuredSkills = [
   {
@@ -100,10 +100,11 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/"
-            className="pill-button shrink-0 px-4 text-xs sm:text-sm"
+            className="pill-button shrink-0 gap-2 pl-2 pr-4 text-xs sm:text-sm"
             aria-label="SkillSwap home"
           >
-            SkillSwap
+            <SkillSwapLogo size={24} className="shrink-0" />
+            <span>SkillSwap</span>
           </Link>
           <nav
             aria-label="Main navigation"
@@ -133,7 +134,7 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="min-w-0">
               <div className="mb-5 flex flex-wrap items-center gap-3">
-                <SkillSwapMascot size={56} className="shrink-0" />
+                <SkillSwapLogo size={54} className="shrink-0" />
                 <span
                   className="sticker-badge"
                   style={{
@@ -438,7 +439,7 @@ export function LandingPage() {
           </div>
 
           <div className="my-12 flex items-center justify-center gap-4 text-center">
-            <SkillSwapMascot size={52} className="hidden shrink-0 sm:block" />
+            <SkillSwapLogo size={58} className="hidden shrink-0 sm:block" />
             <p className="font-display text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
               SkillSwap
             </p>

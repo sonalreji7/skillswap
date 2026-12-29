@@ -1,4 +1,10 @@
-export function SkillSwapMascot({ size = 56, className = "" }: { size?: number; className?: string }) {
+export function SkillSwapLogo({
+  size = 40,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
       width={size}
@@ -8,20 +14,51 @@ export function SkillSwapMascot({ size = 56, className = "" }: { size?: number; 
       aria-hidden="true"
       className={className}
     >
-      {/* Left speech/skill bubble (green) */}
-      <rect x="6" y="10" width="34" height="28" rx="12" fill="#58cc02" stroke="#14221d" strokeWidth="3.5" />
-      <path d="M16 37L12 46L24 38" fill="#58cc02" stroke="#14221d" strokeWidth="3.5" strokeLinejoin="round" />
-      <circle cx="18" cy="23" r="2.8" fill="#14221d" />
-      <circle cx="28" cy="23" r="2.8" fill="#14221d" />
-      <path d="M19 29C21.2 31.4 24.8 31.4 27 29" stroke="#14221d" strokeWidth="2.8" strokeLinecap="round" />
-      {/* Right speech/skill bubble (warm pink/coral) */}
-      <rect x="26" y="24" width="32" height="26" rx="11" fill="#f4c0d6" stroke="#14221d" strokeWidth="3.5" />
-      <path d="M48 49L52 57L40 50" fill="#f4c0d6" stroke="#14221d" strokeWidth="3.5" strokeLinejoin="round" />
-      <circle cx="37" cy="36" r="2.5" fill="#14221d" />
-      <circle cx="47" cy="36" r="2.5" fill="#14221d" />
-      <path d="M38 42C40 44 44 44 46 42" stroke="#14221d" strokeWidth="2.6" strokeLinecap="round" />
-      {/* Spark accent */}
-      <path d="M51 9L52.8 14.2L58 16L52.8 17.8L51 23L49.2 17.8L44 16L49.2 14.2L51 9Z" fill="#f9f18f" stroke="#14221d" strokeWidth="2.2" strokeLinejoin="round" />
+      {/* Tactile flat offset shadow */}
+      <rect x="7" y="8" width="52" height="52" rx="15" fill="#14221d" />
+      {/* Bold emerald rounded-square emblem */}
+      <rect
+        x="4"
+        y="4"
+        width="52"
+        height="52"
+        rx="15"
+        fill="#16793b"
+        stroke="#14221d"
+        strokeWidth="3.2"
+      />
+      {/* Upper curved swap-right ribbon (cream/white) */}
+      <path
+        d="M15 26C15 19.5 20.5 16 28 16H40"
+        stroke="#ffffff"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M34 10.5L42 16L34 21.5"
+        stroke="#ffffff"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Lower curved swap-left ribbon (butter yellow) */}
+      <path
+        d="M45 34C45 40.5 39.5 44 32 44H20"
+        stroke="#f9f18f"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M26 38.5L18 44L26 49.5"
+        stroke="#f9f18f"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Center interlocking exchange dot */}
+      <circle cx="30" cy="30" r="3.4" fill="#f4c0d6" stroke="#14221d" strokeWidth="2.2" />
     </svg>
   );
 }
