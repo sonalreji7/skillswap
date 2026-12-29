@@ -6,23 +6,216 @@ import { getCurrentUser } from "@/backend/profiles/service";
 import { listBookings } from "@/backend/bookings/service";
 import { bookingQuerySchema } from "@/shared/validation";
 import { formatSessionTime } from "@/shared/time";
+import { creditsLabel } from "@/shared/credits";
 import { BookingNotice } from "@/frontend/components/booking-notice";
 import { HttpError } from "@/backend/http";
-import {LiveRefresh} from '@/frontend/components/live-refresh';
-export default async function Bookings({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
- const {client,user}=await requirePageSession();const current=await getCurrentUser(client,user);if(!current.profile)redirect('/onboarding');
- const fields=Object.fromEntries(Object.entries(await searchParams).filter(([,v])=>v!==undefined&&v!==''));const query=bookingQuerySchema.safeParse({view:'upcoming',...fields});
- let result;let message='';
- if(!query.success)message='Invalid filter or page link. Reset the list to continue.';
- else try {result=await listBookings(client,user.id,query.data);}catch(error){if(error instanceof HttpError&&error.status===400)message=error.message;else throw error;}
- const ids=[...new Set(result?.items.flatMap(b=>[b.teacherId,b.learnerId])??[])];const skillIds=[...new Set(result?.items.map(b=>b.skillId)??[])];
- const [people,skills]=await Promise.all([ids.length?client.from('profiles').select('id,display_name').in('id',ids):Promise.resolve({data:[],error:null}),skillIds.length?client.from('skills').select('id,name').in('id',skillIds):Promise.resolve({data:[],error:null})]);
- if(people.error||skills.error)throw new HttpError(503,'DATABASE_UNAVAILABLE','Booking names are unavailable.');
- return <section><LiveRefresh/><h1 className="text-3xl font-bold">Your bookings</h1><BookingNotice/><Form action="/bookings" className="mb-7 grid items-end gap-3 sm:flex sm:flex-wrap"><div><label htmlFor="booking-view" className="block font-semibold">View</label><select id="booking-view" name="view" className="field" defaultValue={query.success?query.data.view??'upcoming':'upcoming'}><option value="upcoming">Upcoming and awaiting action</option><option value="history">History</option><option value="all">All bookings</option></select></div><div><label htmlFor="booking-state" className="block font-semibold">Status</label><select id="booking-state" name="state" className="field" defaultValue={query.success?query.data.state??'':''}><option value="">All statuses</option>{['pending','accepted','rejected','cancelled','expired','completed','disputed'].map(state=><option key={state} value={state}>{state}</option>)}</select></div><div><label htmlFor="booking-role" className="block font-semibold">Your role</label><select id="booking-role" name="role" className="field" defaultValue={query.success?query.data.role??'':''}><option value="">Both roles</option><option value="teacher">Teaching</option><option value="learner">Learning</option></select></div><button className="primary-button">Apply filter</button></Form>
- <p className="mb-5 text-sm text-muted">Completed, cancelled, rejected and expired sessions appear in <Link href="/bookings?view=history" className="secondary-button min-h-11 text-accent-strong">booking history</Link>.</p>
- {message&&<p role="status" className="my-5 rounded-xl bg-soft p-4">{message} <Link href="/bookings" className="secondary-button">Reset bookings</Link></p>}
- {result?.items.length===0&&<div className="rounded-2xl bg-surface p-6"><p>No bookings match this view yet.</p><Link href="/discover" className="secondary-button mt-3 min-h-11 text-accent-strong">Discover members</Link></div>}
- <div className="grid gap-4 sm:grid-cols-2">{result?.items.map(booking=><article key={booking.id} className="rounded-2xl border border-line bg-surface p-6"><p className="text-sm font-semibold uppercase text-accent-strong">{booking.isDemo?'Demo · ':''}{booking.state} · {booking.teacherId===user.id?'Teaching':'Learning'}</p><h2 className="mt-3 text-lg font-semibold">{skills.data?.find(s=>s.id===booking.skillId)?.name??'Catalogue skill'}</h2><p className="mt-2 font-medium">With {people.data?.find(p=>p.id===(booking.teacherId===user.id?booking.learnerId:booking.teacherId))?.display_name??'Member'}</p><p className="mt-2">{formatSessionTime(booking.startsAt,current.timezone)}</p><p className="mt-2 text-muted">{booking.durationMinutes} minutes · {current.timezone}</p><Link className="secondary-button mt-3 min-h-11 font-semibold text-accent-strong" href={`/bookings/${booking.id}`}>View booking</Link></article>)}</div>
- {result?.nextCursor&&query.success&&<Link className="secondary-button mt-6 min-h-11" href={`/bookings?${new URLSearchParams({cursor:result.nextCursor,limit:String(query.data.limit),view:query.data.view??'upcoming',...(query.data.state?{state:query.data.state}:{}),...(query.data.role?{role:query.data.role}:{})})}`}>Next bookings</Link>}
- </section>;
+import { LiveRefresh } from "@/frontend/components/live-refresh";
+import { bookingStateStyle, categoryVisual } from "@/frontend/components/skill-card-meta";
+
+export default async function Bookings({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { client, user } = await requirePageSession();
+  const current = await getCurrentUser(client, user);
+  if (!current.profile) redirect("/onboarding");
+  const fields = Object.fromEntries(
+    Object.entries(await searchParams).filter(([, v]) => v !== undefined && v !== "")
+  );
+  const query = bookingQuerySchema.safeParse({ view: "upcoming", ...fields });
+  let result;
+  let message = "";
+  if (!query.success) message = "Invalid filter or page link. Reset the list to continue.";
+  else
+    try {
+      result = await listBookings(client, user.id, query.data);
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 400) message = error.message;
+      else throw error;
+    }
+  const ids = [...new Set(result?.items.flatMap((b) => [b.teacherId, b.learnerId]) ?? [])];
+  const skillIds = [...new Set(result?.items.map((b) => b.skillId) ?? [])];
+  const [people, skills] = await Promise.all([
+    ids.length
+      ? client.from("profiles").select("id,display_name").in("id", ids)
+      : Promise.resolve({ data: [], error: null }),
+    skillIds.length
+      ? client.from("skills").select("id,name,category").in("id", skillIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (people.error || skills.error)
+    throw new HttpError(503, "DATABASE_UNAVAILABLE", "Booking names are unavailable.");
+
+  return (
+    <section>
+      <LiveRefresh />
+      <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent">
+        Your schedule
+      </p>
+      <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Your bookings</h1>
+      <BookingNotice />
+
+      <Form action="/bookings" className="ui-card mb-6 grid items-end gap-3 sm:flex sm:flex-wrap">
+        <div>
+          <label htmlFor="booking-view" className="block text-sm font-extrabold uppercase tracking-wide text-muted">
+            View
+          </label>
+          <select
+            id="booking-view"
+            name="view"
+            className="field"
+            defaultValue={query.success ? query.data.view ?? "upcoming" : "upcoming"}
+          >
+            <option value="upcoming">Upcoming and awaiting action</option>
+            <option value="history">History</option>
+            <option value="all">All bookings</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="booking-state" className="block text-sm font-extrabold uppercase tracking-wide text-muted">
+            Status
+          </label>
+          <select
+            id="booking-state"
+            name="state"
+            className="field"
+            defaultValue={query.success ? query.data.state ?? "" : ""}
+          >
+            <option value="">All statuses</option>
+            {["pending", "accepted", "rejected", "cancelled", "expired", "completed", "disputed"].map(
+              (state) => (
+                <option key={state} value={state}>
+                  {state}
+                </option>
+              )
+            )}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="booking-role" className="block text-sm font-extrabold uppercase tracking-wide text-muted">
+            Your role
+          </label>
+          <select
+            id="booking-role"
+            name="role"
+            className="field"
+            defaultValue={query.success ? query.data.role ?? "" : ""}
+          >
+            <option value="">Both roles</option>
+            <option value="teacher">Teaching</option>
+            <option value="learner">Learning</option>
+          </select>
+        </div>
+        <button className="primary-button">Apply filter</button>
+      </Form>
+
+      <p className="mb-6 text-sm font-semibold text-muted">
+        Completed, cancelled, rejected and expired sessions appear in{" "}
+        <Link href="/bookings?view=history" className="font-extrabold text-accent-strong underline underline-offset-4">
+          booking history
+        </Link>
+        .
+      </p>
+
+      {message && (
+        <p role="status" className="my-5 rounded-2xl border-2 border-line bg-soft p-4 font-semibold">
+          {message}{" "}
+          <Link href="/bookings" className="secondary-button mt-2 sm:ml-2 sm:mt-0">
+            Reset bookings
+          </Link>
+        </p>
+      )}
+
+      {result?.items.length === 0 && (
+        <div className="ui-card">
+          <p className="font-semibold text-muted">No bookings match this view yet.</p>
+          <Link href="/discover" className="secondary-button mt-4">
+            Discover members
+          </Link>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {result?.items.map((booking) => {
+          const badge = bookingStateStyle(booking.state);
+          const skill = skills.data?.find((s) => s.id === booking.skillId);
+          const vis = categoryVisual(skill?.category ?? "Other");
+          const isTeacher = booking.teacherId === user.id;
+          const partnerName =
+            people.data?.find((p) => p.id === (isTeacher ? booking.learnerId : booking.teacherId))
+              ?.display_name ?? "Member";
+          const canJoin =
+            booking.state === "accepted" && booking.creditReservationStatus === "held";
+          return (
+            <article key={booking.id} className="ui-card flex min-w-0 flex-col">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className="inline-flex rounded-full border-2 border-[#14221d]/20 px-3 py-0.5 font-mono text-xs font-bold uppercase tracking-wide"
+                  style={{ background: badge.bg, color: badge.ink }}
+                >
+                  {booking.isDemo ? "Demo · " : ""}
+                  {booking.state}
+                </span>
+                <span className="font-mono text-xs font-bold uppercase tracking-wide text-subtle">
+                  {isTeacher ? "Teaching" : "Learning"} · {creditsLabel(booking.costUnits)}
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 font-mono text-xs font-bold"
+                  style={{ background: vis.bg, color: vis.ink, borderColor: vis.border }}
+                >
+                  {vis.glyph}
+                </span>
+                <div className="min-w-0">
+                  <h2 className="break-words text-lg font-bold leading-tight">
+                    {skill?.name ?? "Catalogue skill"}
+                  </h2>
+                  <p className="break-words text-sm font-semibold text-muted">
+                    With {partnerName}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-4 font-mono text-xs font-bold text-ink">
+                {formatSessionTime(booking.startsAt, current.timezone)}
+              </p>
+              <p className="mt-1 flex-1 text-xs font-semibold text-subtle">
+                {booking.durationMinutes} minutes · {current.timezone}
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link className="secondary-button flex-1" href={`/bookings/${booking.id}`}>
+                  View booking
+                </Link>
+                {canJoin && (
+                  <Link className="primary-button flex-1 sm:flex-initial" href={`/bookings/${booking.id}/meeting`}>
+                    Join call
+                  </Link>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {result?.nextCursor && query.success && (
+        <Link
+          className="secondary-button mt-6"
+          href={`/bookings?${new URLSearchParams({
+            cursor: result.nextCursor,
+            limit: String(query.data.limit),
+            view: query.data.view ?? "upcoming",
+            ...(query.data.state ? { state: query.data.state } : {}),
+            ...(query.data.role ? { role: query.data.role } : {}),
+          })}`}
+        >
+          Next bookings
+        </Link>
+      )}
+    </section>
+  );
 }

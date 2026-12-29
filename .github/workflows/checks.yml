@@ -32,7 +32,7 @@ jobs:
       - name: Start isolated local Supabase
         run: npm run db:start > /tmp/skillswap-db-start.log 2>&1
       - run: node scripts/environment.mjs prepare-tests
-      - run: npm run test:integration
+      - run: npm run test:e2e
       - name: Stop local Supabase
         if: always()
         run: npm run db:stop > /tmp/skillswap-db-stop.log 2>&1

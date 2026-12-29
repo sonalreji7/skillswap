@@ -9,7 +9,7 @@ export function MeetingWorkspace({ id, allowed, configured, meet, completion }: 
   meet: { canEdit: boolean; url: string | null } | null;
   completion: ReactNode;
 }) {
-  const [provider, setProvider] = useState<"jitsi" | "google">("jitsi");
+  const [provider, setProvider] = useState<"jitsi" | "google">(() => (meet?.url ? "google" : "jitsi"));
   const [callActive, setCallActive] = useState(false);
   const workspace = useRef<HTMLElement>(null);
   const activity = useCallback((active: boolean) => {
