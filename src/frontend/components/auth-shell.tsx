@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ThemeControl } from "@/frontend/components/theme-control";
 import { SkillSwapMascot } from "@/frontend/components/brand-mark";
 
 export function AuthShell({
@@ -13,7 +12,7 @@ export function AuthShell({
 }) {
   return (
     <div className="min-h-screen bg-page">
-      <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
+      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center gap-2 rounded-2xl px-2 font-display text-xl font-bold tracking-tight text-accent-strong hover:bg-tint"
@@ -21,7 +20,6 @@ export function AuthShell({
           <SkillSwapMascot size={32} className="shrink-0" />
           <span>SkillSwap</span>
         </Link>
-        <ThemeControl />
       </header>
       <main className="mx-auto max-w-md px-4 pb-12 pt-4 sm:pt-10">
         <div className="auth-card">

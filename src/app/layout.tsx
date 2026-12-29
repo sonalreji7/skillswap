@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Nunito, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeObserver } from "@/frontend/components/theme-control";
-import { themeBootScript } from "@/shared/theme";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -35,15 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-theme="light"
       data-scroll-behavior="smooth"
       className={`${nunito.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}
-      suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
-      </head>
-      <body>
-        <ThemeObserver />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

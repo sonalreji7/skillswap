@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ThemeControl } from "@/frontend/components/theme-control";
 import { SkillSwapMascot } from "@/frontend/components/brand-mark";
 
 const featuredSkills = [
@@ -106,12 +105,9 @@ export function LandingPage() {
           >
             SkillSwap
           </Link>
-          <div className="flex items-center gap-2 sm:ml-auto">
-            <ThemeControl />
-          </div>
           <nav
             aria-label="Main navigation"
-            className="flex w-full items-center justify-end gap-2 sm:w-auto"
+            className="flex items-center justify-end gap-2"
           >
             <Link
               href="/login"
