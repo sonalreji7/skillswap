@@ -218,11 +218,13 @@ export function AuthForm({
         </button>
       )}
 
-      <div className="my-5 flex items-center gap-3" aria-hidden="true">
-        <span className="h-0.5 flex-1 bg-line" />
-        <span className="font-mono text-xs font-bold uppercase tracking-widest text-subtle">or</span>
-        <span className="h-0.5 flex-1 bg-line" />
-      </div>
+      {!(mode === "signup" && !emailSignupEnabled) && (
+        <div className="my-5 flex items-center gap-3" aria-hidden="true">
+          <span className="h-0.5 flex-1 bg-line" />
+          <span className="font-mono text-xs font-bold uppercase tracking-widest text-subtle">or</span>
+          <span className="h-0.5 flex-1 bg-line" />
+        </div>
+      )}
 
       <button
         type="button"
