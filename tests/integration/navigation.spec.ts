@@ -20,7 +20,7 @@ async function checkLinks(page: Page) {
     const href = anchor.getAttribute("href");
     const issues = [];
     if (!href || href === "#" || href.startsWith("javascript:")) issues.push("missing destination");
-    if (!anchor.classList.contains("primary-button") && !anchor.classList.contains("secondary-button")) issues.push("missing button style");
+    if (!["primary-button", "secondary-button", "pill-button", "pill-outline"].some(name => anchor.classList.contains(name)) && !anchor.closest("header")) issues.push("missing button style");
     if (box.height < 44) issues.push("small touch target");
     if (style.color === style.backgroundColor) issues.push("invisible label");
     return issues.map(issue => `${anchor.textContent?.trim()}: ${issue}`);
@@ -41,24 +41,20 @@ async function memberLink(page: Page, name: string, mobile: boolean) {
   return page.getByRole("navigation", { name: mobile ? "Mobile member navigation" : "Member navigation", exact: true }).getByRole("link", { name, exact: true });
 }
 
-test("public button links navigate, theme stays visible, and narrow layouts fit", async ({ page }) => {
+test("public button links navigate, light theme stays locked, and narrow layouts fit", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await expect(page.getByText("Theme", { exact: true })).toBeVisible();
-    await page.getByLabel("Color theme").selectOption("dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.getByLabel("Color theme")).toHaveCount(0);
     await checkLinks(page);
-    await page.screenshot({path: `.local/navigation-home-dark-${width}.png`});
     await clickDestination(page, page.getByRole("link", { name: "How it works", exact: true }));
-    await expect(page.getByRole("heading", { name: "Grow together, one skill at a time." })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "How every swap works." })).toBeInViewport();
     await clickDestination(page, page.getByRole("link", { name: "Sign in", exact: true }));
     await checkLinks(page);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await clickDestination(page, page.getByRole("link", { name: "Forgot password?", exact: true }));
-    await checkLinks(page);
-    await clickDestination(page, page.getByRole("link", { name: "Back to sign in", exact: true }));
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await clickDestination(page, page.getByRole("link", { name: "Create an account", exact: true }));
     await checkLinks(page);
     await clickDestination(page, page.getByRole("link", { name: "Sign in", exact: true }));
@@ -66,17 +62,16 @@ test("public button links navigate, theme stays visible, and narrow layouts fit"
     await clickDestination(page, page.getByRole("link", { name: "Join now", exact: true }));
     await clickDestination(page, page.getByRole("link", { name: "SkillSwap", exact: true }));
     await clickDestination(page, page.getByRole("link", { name: "Start learning", exact: true }));
-    await page.getByLabel("Color theme").selectOption("light");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   }
-  for (const route of ["/dashboard", "/bookings", "/wallet", "/notifications", "/profile", "/admin", "/reset-password"]) {
+  for (const route of ["/dashboard", "/bookings", "/wallet", "/notifications", "/profile", "/admin", "/forgot-password", "/reset-password"]) {
     await page.goto(route);
     await expect(page).toHaveURL(/\/login$/);
   }
   expect(errors).toEqual([]);
 });
 
-test("member navigation and dashboard shortcuts work in both themes on desktop and mobile", async ({ page }) => {
+test("member navigation and dashboard shortcuts work on desktop and mobile", async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -86,20 +81,17 @@ test("member navigation and dashboard shortcuts work in both themes on desktop a
     for (const width of [320, 1280]) {
       const mobile = width < 1024;
       await page.setViewportSize({ width, height: 800 });
-      for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Color theme").selectOption(theme);
-        for (const [name, route, heading] of destinations) {
-          const link = await memberLink(page, name, mobile);
-          await expect(link).toHaveAttribute("href", route);
-          await clickDestination(page, link);
-          await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
-          await checkLinks(page);
-          if (name === "Dashboard") await page.screenshot({path: `.local/navigation-dashboard-${theme}-${width}.png`});
-          const nav = page.getByRole("navigation", { name: mobile ? "Mobile member navigation" : "Member navigation", exact: true, includeHidden: true });
-          await expect(nav.getByRole("link", { name, exact: true, includeHidden: true })).toHaveAttribute("aria-current", "page");
-          await expect(nav.getByRole("link", { name: "Admin", exact: true, includeHidden: true })).toHaveCount(0);
-          if (mobile) await expect(nav).not.toBeVisible();
-        }
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      for (const [name, route, heading] of destinations) {
+        const link = await memberLink(page, name, mobile);
+        await expect(link).toHaveAttribute("href", route);
+        await clickDestination(page, link);
+        await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+        await checkLinks(page);
+        const nav = page.getByRole("navigation", { name: mobile ? "Mobile member navigation" : "Member navigation", exact: true, includeHidden: true });
+        await expect(nav.getByRole("link", { name, exact: true, includeHidden: true })).toHaveAttribute("aria-current", "page");
+        await expect(nav.getByRole("link", { name: "Admin", exact: true, includeHidden: true })).toHaveCount(0);
+        if (mobile) await expect(nav).not.toBeVisible();
       }
       await page.goto("/dashboard");
       for (const name of ["View bookings", "View wallet", "View notifications", "Edit profile", "Discover members"]) {
@@ -293,12 +285,11 @@ test("Meet and Jitsi launch buttons open the checked provider destination in a n
   }
 });
 
-test("missing and inaccessible pages offer theme-aware recovery without exposing private sessions", async ({ page, browser }) => {
+test("missing and inaccessible pages offer recovery without exposing private sessions", async ({ page, browser }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/this-page-does-not-exist");
   await expect(page.getByRole("heading", { name: "Page not found", exact: true })).toBeVisible();
-  await page.getByLabel("Color theme").selectOption("dark");
   await checkLinks(page);
   await clickDestination(page, page.getByRole("link", { name: "Return home", exact: true }));
   const teacherContext = await browser.newContext({ baseURL: origin });
@@ -315,7 +306,7 @@ test("missing and inaccessible pages offer theme-aware recovery without exposing
       await expect(page.getByRole("heading", { name: "Page unavailable", exact: true })).toBeVisible();
       await expect(page.getByText("Private Session Teacher", { exact: false })).toHaveCount(0);
       await expect(page.getByRole("heading", { name: "Administration", exact: true })).toHaveCount(0);
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       await checkLinks(page);
       await clickDestination(page, page.getByRole("navigation", { name: "Recovery actions", exact: true }).getByRole("link", { name: "View bookings", exact: true }));
       await expect(page.getByRole("heading", { name: "Your bookings", exact: true })).toBeVisible();

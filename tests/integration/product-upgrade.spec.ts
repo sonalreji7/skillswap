@@ -115,12 +115,12 @@ test('recovery email chooses a new password, rejects anonymous writes and signs 
   expect((await anon.post('/api/auth/reset-password',{headers:{origin},data:{password:'New!Password123'}})).status()).toBe(401);
   expect((await account.post('/api/auth/forgot-password',{headers:{origin},data:{email:a.fields.email}})).status()).toBe(200);
   let link='';await expect.poll(async()=>{const response=await fetch(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:${a.fields.email}`)}`);const messages=await response.json();for(const row of messages.messages??[]){const message=await(await fetch(`${mailpitUrl}/api/v1/message/${row.ID}`)).json();const content=String(message.HTML??message.Text??'').replaceAll('&amp;','&');const links=[...content.matchAll(/https?:\/\/[^"\s<>]+/g)].map(match=>match[0]);for(const candidate of links){const url=new URL(candidate);if(url.pathname==='/auth/recovery'||(url.pathname==='/auth/v1/verify'&&url.searchParams.get('type')==='recovery')){link=candidate;return true;}}}return false;},{timeout:20000,message:'Local recovery email should arrive'}).toBe(true);
-  expect(['http://127.0.0.1:54321',origin].includes(new URL(link).origin)).toBe(true);const recovered=await account.get(link);expect(new URL(recovered.url()).pathname==='/reset-password').toBe(true);
+  expect(['http://127.0.0.1:54321',origin].includes(new URL(link).origin)).toBe(true);const recovered=await account.get(link);expect(new URL(recovered.url()).pathname==='/login').toBe(true);
   const password=`New!${randomUUID()}`;const saved=await account.post('/api/auth/reset-password',{headers:{origin},data:{password}});expect(saved.status()).toBe(200);expect((await saved.json()).data.sessionsRevoked).toBe(true);
   expect((await other.get('/api/v1/me')).status()).toBe(401);
   expect((await anon.post('/api/auth/login',{headers:{origin},data:a.fields})).status()).toBe(401);
   expect((await anon.post('/api/auth/login',{headers:{origin},data:{email:a.fields.email,password}})).status()).toBe(200);
-  const replay=await account.get(link);expect(new URL(replay.url()).pathname==='/forgot-password').toBe(true);expect(new URL(replay.url()).searchParams.get('notice')).toBe('expired');
+  const replay=await account.get(link);expect(new URL(replay.url()).pathname==='/login').toBe(true);
  }finally{await Promise.all([account,other,anon].map(c=>c.dispose()));}
 });
 

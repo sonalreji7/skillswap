@@ -82,7 +82,7 @@ export default async function CommunityPage({
                     Rank {item.rank}
                   </p>
                   <Link
-                    className="mt-1 inline-flex break-words text-xl font-bold hover:text-accent hover:underline underline-offset-4"
+                    className="secondary-button mt-1 inline-flex min-h-11 break-words text-base font-bold"
                     href={`/people/${item.profile.id}`}
                   >
                     {item.profile.displayName}

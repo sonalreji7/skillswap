@@ -3,57 +3,20 @@ import { origin } from "../helpers/local-auth";
 import { bookingAccount, requestBooking, bookingAction, startsAfter, cleanupBookings } from "../helpers/local-bookings";
 import { localSql } from "../helpers/local-credits";
 
-test("themes follow the device, persist through navigation and sync between tabs", async ({ page, context }) => {
+test("light theme is locked with no theme selector and public pages fit a narrow phone", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByLabel("Color theme")).toHaveValue("system");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(15, 27, 23)");
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.screenshot({ path: ".local/theme-public-dark-320.png" });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.screenshot({ path: ".local/theme-public-dark-1280.png" });
-  await page.getByLabel("Color theme").selectOption("light");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(248, 250, 247)");
-  await page.screenshot({ path: ".local/theme-public-light-1280.png" });
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.screenshot({ path: ".local/theme-public-light-320.png" });
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
-  await expect(page.getByLabel("Color theme")).toHaveValue("light");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  const second = await context.newPage();
-  await second.goto("/signup");
-  await page.getByLabel("Color theme").selectOption("dark");
-  await expect(second.getByLabel("Color theme")).toHaveValue("dark");
-  await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByLabel("Color theme").selectOption("system");
-  await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(errors.filter(error => /hydration|didn't match|does not match/i.test(error))).toEqual([]);
-  await second.close();
-});
-
-test("theme controls work without browser storage and public pages fit a narrow phone", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Storage unavailable", "SecurityError"); } });
-  });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  for (const route of ["/", "/login", "/signup", "/forgot-password"]) {
+  for (const route of ["/", "/login", "/signup"]) {
     await page.goto(route);
-    await page.getByLabel("Color theme").selectOption("dark");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.getByLabel("Color theme").selectOption("light");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(248, 250, 247)");
+    await expect(page.getByLabel("Color theme")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
-  await expect(page.getByLabel("Color theme")).toHaveCSS("transition-duration", "0s");
+  expect(errors.filter(error => /hydration|didn't match|does not match/i.test(error))).toEqual([]);
 });
 
 test("mobile call stays mounted while scheduled completion becomes available at the top", async ({ page, browser }) => {
@@ -77,7 +40,6 @@ test("mobile call stays mounted while scheduled completion becomes available at 
       body: `window.JitsiMeetExternalAPI=class{constructor(domain,options){this.frame=document.createElement('div');this.frame.dataset.instance=crypto.randomUUID();this.frame.textContent='Explicit call placement fixture';options.parentNode.appendChild(this.frame)}addEventListeners(events){setTimeout(()=>events.videoConferenceJoined(),10)}dispose(){this.frame.remove()}}`,
     }));
     await page.goto(`/bookings/${id}/meeting`);
-    await page.getByLabel("Color theme").selectOption("dark");
     await expect(page.getByRole("button", { name: "Confirm session completed", exact: true })).toHaveCount(0);
     const preview = page.locator('video[aria-label="Your local camera preview"]');
     const note = page.getByRole("note");
@@ -87,11 +49,9 @@ test("mobile call stays mounted while scheduled completion becomes available at 
     await expect(frame).toBeVisible();
     await expect.poll(async () => (await frame.boundingBox())!.y).toBeLessThan(220);
     const instance = await frame.locator("[data-instance]").getAttribute("data-instance");
-    await page.screenshot({ path: ".local/theme-call-active-mobile.png" });
     await expect(page.getByRole("button", { name: "Use Google Meet", exact: true })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Confirm session completed", exact: true })).toBeInViewport({ timeout: 20_000 });
     expect(await frame.locator("[data-instance]").getAttribute("data-instance")).toBe(instance);
-    await page.screenshot({ path: ".local/theme-call-completion-mobile.png" });
     expect((await (await page.request.get("/api/v1/me/wallet")).json()).data).toEqual({ settledUnits: 180, reservedUnits: 30, availableUnits: 150 });
     await page.getByRole("button", { name: "Confirm session completed", exact: true }).click();
     await expect(page.getByText("Your completion is recorded. Waiting for the other participant.", { exact: true })).toBeVisible();
@@ -99,26 +59,19 @@ test("mobile call stays mounted while scheduled completion becomes available at 
     await expect(teacherPage.getByRole("button", { name: "Confirm session completed", exact: true })).toBeInViewport();
     await teacherPage.getByRole("button", { name: "Confirm session completed", exact: true }).click();
     await expect(teacherPage.getByTestId("booking-state")).toHaveText("completed");
-    await teacherPage.screenshot({ path: ".local/theme-call-booking-mobile.png" });
     expect((await (await page.request.get("/api/v1/me/wallet")).json()).data).toEqual({ settledUnits: 150, reservedUnits: 0, availableUnits: 150 });
     expect((await (await teacherContext.request.get("/api/v1/me/wallet")).json()).data).toEqual({ settledUnits: 210, reservedUnits: 0, availableUnits: 210 });
     await page.goto(`/bookings/${id}/meeting`);
     await expect(page.getByText("Session completed. The credit transfer is complete.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Join call", exact: true })).toBeDisabled();
-    // Theme-dependent member screens retain their layout and active navigation in both modes.
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Color theme").selectOption(theme);
-        for (const route of ["/dashboard", "/discover", "/bookings", "/wallet", "/community", "/profile", "/notifications"]) {
-          await page.goto(route);
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        }
+      for (const route of ["/dashboard", "/discover", "/bookings", "/wallet", "/community", "/profile", "/notifications"]) {
+        await page.goto(route);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }
     }
-    await page.goto("/dashboard");
-    await page.screenshot({ path: ".local/theme-dashboard-dark-desktop.png" });
   } finally {
     await Promise.all([cleanupBookings(page.request), cleanupBookings(teacherContext.request)]);
     await teacherContext.close();

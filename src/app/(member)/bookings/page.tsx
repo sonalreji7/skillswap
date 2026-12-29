@@ -112,7 +112,7 @@ export default async function Bookings({
 
       <p className="mb-6 text-sm font-semibold text-muted">
         Completed, cancelled, rejected and expired sessions appear in{" "}
-        <Link href="/bookings?view=history" className="font-extrabold text-accent-strong underline underline-offset-4">
+        <Link href="/bookings?view=history" className="secondary-button min-h-11 px-3 py-1 text-xs">
           booking history
         </Link>
         .

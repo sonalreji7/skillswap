@@ -23,5 +23,5 @@ export default defineConfig({
       env: { ...process.env, XDG_CACHE_HOME: "/tmp/skillswap-browser-cache", XDG_CONFIG_HOME: "/tmp/skillswap-browser-config" },
     },
   },
-  webServer: { env:{...testEnv}, command: `npm run dev -- --hostname 127.0.0.1 --port ${parsed.port || "3000"}`, url: `${origin}/login`, reuseExistingServer: false, timeout: 60_000 },
+  webServer: { env:{...testEnv, PASSWORD_AUTH_ENABLED: "true"}, command: `npm run dev -- --hostname 127.0.0.1 --port ${parsed.port || "3000"}`, url: `${origin}/login`, reuseExistingServer: false, timeout: 60_000 },
 });
