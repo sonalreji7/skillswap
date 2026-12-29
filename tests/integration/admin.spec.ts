@@ -20,6 +20,7 @@ test('admin roles are private; audited moderation, revocation and suspension pre
   expect((await member.client.rpc('admin_read')).error?.code).toBe('42501');
   localSql(`insert into private.admin_members(user_id) values('${aid}');`); // Explicit local bootstrap fixture, never an application privilege.
   expect((await a.get('/api/v1/admin')).status()).toBe(200);
+  expect((await a.get('/api/v1/admin?section=members&section=audit')).status()).toBe(400);
   expect((await a.post('/api/v1/admin',{headers:{origin:'https://example.com','Idempotency-Key':randomUUID()},data:{action:'grant_admin',target:bid,reason}})).status()).toBe(403);
   expect((await a.post('/api/v1/admin',{headers:headers(),data:{action:'grant_admin',target:bid,reason,actor:aid}})).status()).toBe(400);
   const key=randomUUID(),grant=await manage(a,'grant_admin',bid,key);expect(grant.status()).toBe(200);

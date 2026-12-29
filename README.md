@@ -169,7 +169,7 @@ sequenceDiagram
     Note over DB: Retries cannot duplicate the transfer
 ```
 
-Rejection, pending expiry and permitted cancellation release reservations. A dispute keeps funds held until both participants agree to complete or cancel. The live release has no automatic deadline that forces a disputed payment. Video join/leave events and countdowns never authorize a credit transfer.
+Rejection, pending expiry and permitted cancellation release reservations. A dispute keeps funds held until both participants agree to complete or cancel, or an uninvolved administrator performs audited support cancellation on an eligible held booking (24 hours past its end, or when a participant is suspended). There is no automatic deadline that forces a disputed payment. Video join/leave events and countdowns never authorize a credit transfer.
 
 The database uses transaction locks, occupancy constraints, unique issuance/transfer events and balanced append-only ledger entries. Financial consistency is checked when transactions finish. This protects against duplicate clicks and competing requests; it does not prove useful teaching occurred.
 
@@ -193,7 +193,7 @@ stateDiagram-v2
     completed --> [*]
 ```
 
-This diagram describes the live participant flow. Restricted admin recovery is part of the unreleased upgrade, not an additional live settlement path.
+This diagram describes the participant flow. Restricted, audited administrator support cancellation can also release held funds on eligible accepted/disputed bookings (24 hours past the end, or when a participant is suspended), without forcing payment.
 
 ### Video, feedback and administration
 
@@ -224,7 +224,7 @@ This diagram describes the live participant flow. Restricted admin recovery is p
 | **Forms and navigation were awkward on phones** | Added a compact Menu, stacked controls, full-width actions, wrapping names and visible selection chips. Browser checks include 320px layouts. |
 | **Missing catalogue skills blocked useful matches** | Added normalized custom skills, Other, reuse/moderation rules and a database-enforced creation allowance. |
 | **Credentials on another computer were unavailable in the cloud** | Used secure management environment bindings, ignored local configuration and environment-switch helpers. Credentials and the original prompt are excluded from Git and uploads. |
-| **Google worked but email confirmation remained limited** | Preserved Google access and documented the need for a real SMTP sender. The pending upgrade gates hosted email signup/recovery until delivery is configured and tested. |
+| **Google worked but email confirmation remained limited** | Preserved Google access and documented the need for a real SMTP sender. Hosted email signup and recovery remain gated on `EMAIL_DELIVERY_ENABLED` until delivery is configured and tested. |
 | **Cloud network rules blocked some provider/public checks** | Verified settings through permitted management APIs and saved the new-hostname rule for environment publication. Configuration checks are reported separately from actual browser/media verification. |
 
 ### Google configuration and Meet links
@@ -237,19 +237,19 @@ Meet uses a teacher-supplied link instead of that login flow. A copied link such
 
 - **Video privacy and duration:** public Jitsi and external Meet links can be shared outside the app. SkillSwap cannot revoke copied links or enforce provider-side participant-only admission. The exact current public Jitsi duration cap has not been independently verified here.
 - **Attendance and learning quality:** a countdown, call-access grant and two confirmations do not prove attendance or successful teaching. No trustworthy provider attendance telemetry is collected.
-- **Unresolved disputes:** the live release retains holds until participant agreement. Staff review notes cannot resolve a dispute or move funds. Restricted support cancellation is on the pending upgrade branch.
+- **Unresolved disputes:** holds remain until participant agreement, except restricted audited support cancellation by an uninvolved admin after 24 hours past the end or when a participant is suspended. Staff review notes alone cannot resolve a dispute or move funds.
 - **Demand and trust:** matching depends on available teachers. Email verification cannot prevent every duplicate account, and collusion can influence reviews. Equal-duration standard sessions cost the same despite differences in expertise.
-- **Email delivery:** production SMTP remains an external requirement. Password recovery exists on the upgrade branch, but is not a released, verified hosted email flow.
-- **Expiry without user activity:** live expiry occurs during relevant reads/actions. A scheduled worker is prepared in the upgrade and is not running on production yet.
-- **Scale:** financial routines share an advisory lock, and the skill editor loads the full catalogue. These need refinement for a much larger community.
-- **Verification gaps:** actual Meet media, fresh-environment restoration and end-to-end login on the new hostname remain separate checks. The owner-reported Jitsi/transfer demo is distinct from automated local tests. The pending CI workflow has not had a verified remote run.
+- **Email delivery:** production SMTP remains an external requirement. Password-recovery screens are live, but hosted email delivery remains disabled until SMTP is configured and tested.
+- **Expiry without user activity:** a named one-minute pending-request expiry job runs on hosted Supabase alongside lazy expiry during reads/actions.
+- **Scale:** financial and read RPCs still share a global advisory lock, and the skill editor loads the full catalogue. These need refinement for a much larger community.
+- **Verification gaps:** actual Meet media, fresh-environment restoration and end-to-end login on the new hostname remain separate checks. The owner-reported Jitsi/transfer demo is distinct from automated local tests. The CI workflow now runs all 21 Playwright specs via `npm run test:e2e`, though a remote workflow run has not yet been verified.
 - **Dependency maintenance:** the latest review found a development-only `braces` advisory without a compatible published patch at that time; production audit was clean. Dependency checks remain ongoing maintenance.
 
 ## Coming next and longer-term roadmap
 
-### Next release: implemented, awaiting rollout
+### Recently released on `main`
 
-The [`product-upgrade` branch](https://github.com/sonalreji7/skillswap/tree/product-upgrade) contains:
+The product upgrade is now merged and deployed (see [release evidence](docs/PRODUCT_UPGRADE.md) and [navigation performance](docs/PERFORMANCE.md)):
 
 - Expiring **15/30/60-minute availability** and available-now discovery.
 - Private transactional **booking notifications**, read controls and unread badges.
@@ -257,9 +257,7 @@ The [`product-upgrade` branch](https://github.com/sonalreji7/skillswap/tree/prod
 - Protected-page cookie refresh and timestamp-precision-safe pagination.
 - Password recovery and session revocation, with hosted email gated on tested SMTP.
 - Audited support cancellation by an uninvolved admin for eligible held accepted/disputed bookings after 24 hours past the end or when a participant is suspended. It cannot force payment or change settled balances.
-- A restricted expiry worker, an opt-in one-minute Cron helper, safer diagnostics and a prepared GitHub checks workflow.
-
-Rollout requires reviewed additive migrations, deliberate scheduler/email configuration where applicable, deployment and hosted checks. These are upcoming changes, not features already available on the live site.
+- A restricted expiry worker, the named one-minute Cron job, safer diagnostics and a GitHub checks workflow covering unit, build, integration and UI specs.
 
 ### Later possibilities: proposed, not scheduled
 
@@ -318,8 +316,9 @@ For hosted development, follow [Supabase setup](docs/SUPABASE_SETUP.md). Use the
 ```sh
 npm test                  # Unit tests
 npm run check             # Lint, route types, TypeScript and production build
-npm run test:integration   # Real local Auth/PostgreSQL integration checks
-npm run test:e2e           # Full Playwright suite, including browser workflows
+npm run test:integration   # Real local Auth/PostgreSQL integration checks (12 specs)
+npm run test:ui            # Mobile browser & UI/navigation checks (9 specs)
+npm run test:e2e           # Full Playwright suite (all 21 specs, used by CI)
 ```
 
 Install Chromium with `npx playwright install chromium`, or use the existing cloud executable:
@@ -342,7 +341,7 @@ The latest release has 39 passing unit tests and passing evidence for 45 distinc
 - [Two-person demo walkthrough](docs/CLASSROOM_DEMO.md)
 - [Deployment history and setup](docs/DEPLOYMENT.md)
 - [Development progress](docs/PROGRESS.md)
-- [Current domain and rollback notes](https://github.com/sonalreji7/skillswap/blob/friendly-url/docs/FRIENDLY_URL.md)
-- [Pending upgrade rollout and rollback](https://github.com/sonalreji7/skillswap/blob/product-upgrade/docs/PRODUCT_UPGRADE.md)
+- [Current domain and rollback notes](docs/FRIENDLY_URL.md)
+- [Product upgrade rollout and rollback](docs/PRODUCT_UPGRADE.md)
 
 The current URL and release status here supersede older statements in historical phase notes. Roll back application code without resetting accounts, migration history or legitimate transfers; use a retained deployment whose captured `SITE_URL` matches the canonical domain.

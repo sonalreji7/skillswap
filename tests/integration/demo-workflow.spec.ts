@@ -67,6 +67,7 @@ test('two mobile browsers complete signup → match → book → demo access →
     await page.reload();
     await expect(page.getByRole('button', {name: 'Confirm session completed'})).toHaveCount(0);
     await page.getByRole('link', {name: 'Prepare for call', exact: true}).click();
+    await page.getByRole('button', {name: 'Use Jitsi', exact: true}).click();
     await expect(page.getByRole('button', {name: 'Join call', exact: true})).toBeDisabled();
     await test.step('Explicit local join-window and Jitsi browser fixtures exercise app access', async () => {
       meetingClockFixture(bookingId);

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { ApiResponse, Skill, SkillSelections } from "@/shared/contracts";
@@ -16,6 +16,12 @@ export function SkillSelectionsForm({ skills, initial }: { skills: Skill[]; init
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const busy = operation !== null;
   const visible = catalogue.filter(skill => (!category || skill.category === category) && skill.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const categories = [...new Set(catalogue.map(skill => skill.category))].sort();
